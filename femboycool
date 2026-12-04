@@ -5,12 +5,13 @@ local LocalPlayer = getgenv().LocalPlayer
 local lp = LocalPlayer
 getgenv().lp = lp
 getgenv().playerData = LocalPlayer:WaitForChild("PlayerData", 15) or LocalPlayer:FindFirstChild("PlayerData")
+local playerData = getgenv().playerData
 getgenv().ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ReplicatedStorage = getgenv().ReplicatedStorage
 getgenv().RunService = game:GetService("RunService")
 local RunService = getgenv().RunService
 getgenv().MarketplaceService = game:GetService("MarketplaceService")
-getgenv().RemoteEvent = ReplicatedStorage:WaitForChild("Modules"):WaitForChild("Network"):WaitForChild("RemoteEvent")
+getgenv().RemoteEvent = nil -- assigned safely after the network folders are resolved
 getgenv().TweenService = game:GetService("TweenService")
 getgenv().PlayerGui = LocalPlayer:WaitForChild("PlayerGui", 10) or LocalPlayer:FindFirstChild("PlayerGui")
 local PlayerGui = getgenv().PlayerGui
@@ -23,7 +24,14 @@ end
 if not getgenv().purchasedEmotesFolder then
     getgenv().purchasedEmotesFolder = Instance.new("Folder")
 end
-getgenv().Remote = ReplicatedStorage:WaitForChild("Modules"):WaitForChild("Network"):WaitForChild("RemoteEvent")
+local purchasedEmotesFolder = getgenv().purchasedEmotesFolder
+getgenv().Remote = ReplicatedStorage:WaitForChild("Modules", 15)
+    and ReplicatedStorage.Modules:WaitForChild("Network", 15)
+    and ReplicatedStorage.Modules.Network:WaitForChild("RemoteEvent", 15)
+if not getgenv().Remote then
+    error("[Nyansaken] RemoteEvent was not found under ReplicatedStorage.Modules.Network. The game may have changed its network structure.")
+end
+getgenv().RemoteEvent = getgenv().Remote
 
 --=Hub=
 
@@ -2778,7 +2786,7 @@ Combat:CreateSlider({
 
 -- Thiết lập Remote chính
 getgenv().StorageReplicated = game:GetService("ReplicatedStorage")
-getgenv().NetworkRemote = getgenv().StorageReplicated:WaitForChild("Modules"):WaitForChild("Network"):WaitForChild("RemoteEvent")
+getgenv().NetworkRemote = getgenv().Remote
 getgenv().MainRemote = getgenv().NetworkRemote
 
 -- Bảng lưu hook gốc và hook hiện tại
