@@ -1,19 +1,47 @@
 getgenv().Players = game:GetService("Players")
-getgenv().playerData = game:GetService("Players").LocalPlayer:WaitForChild("PlayerData")
+local Players = getgenv().Players
+getgenv().LocalPlayer = Players.LocalPlayer
+local LocalPlayer = getgenv().LocalPlayer
+local lp = LocalPlayer
+getgenv().lp = lp
+getgenv().playerData = LocalPlayer:WaitForChild("PlayerData", 15) or LocalPlayer:FindFirstChild("PlayerData")
 getgenv().ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ReplicatedStorage = getgenv().ReplicatedStorage
 getgenv().RunService = game:GetService("RunService")
+local RunService = getgenv().RunService
 getgenv().MarketplaceService = game:GetService("MarketplaceService")
 getgenv().RemoteEvent = ReplicatedStorage:WaitForChild("Modules"):WaitForChild("Network"):WaitForChild("RemoteEvent")
 getgenv().TweenService = game:GetService("TweenService")
-getgenv().PlayerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+getgenv().PlayerGui = LocalPlayer:WaitForChild("PlayerGui", 10) or LocalPlayer:FindFirstChild("PlayerGui")
+local PlayerGui = getgenv().PlayerGui
 local Humanoid, Animator
-getgenv().player = Players.LocalPlayer
-getgenv().purchasedEmotesFolder = playerData:WaitForChild("Purchased"):WaitForChild("Emotes")
+getgenv().player = LocalPlayer
+if getgenv().playerData then
+    local purchased = getgenv().playerData:FindFirstChild("Purchased") or getgenv().playerData:WaitForChild("Purchased", 5)
+    getgenv().purchasedEmotesFolder = purchased and (purchased:FindFirstChild("Emotes") or purchased:WaitForChild("Emotes", 5))
+end
+if not getgenv().purchasedEmotesFolder then
+    getgenv().purchasedEmotesFolder = Instance.new("Folder")
+end
 getgenv().Remote = ReplicatedStorage:WaitForChild("Modules"):WaitForChild("Network"):WaitForChild("RemoteEvent")
 
 --=Hub=
 
-local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Rayfield
+do
+    local ok, result = pcall(function()
+        return loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+    end)
+    if not ok or not result then
+        ok, result = pcall(function()
+            return loadstring(game:HttpGet('https://raw.githubusercontent.com/SiriusSoftwareLtd/Rayfield/main/source.lua'))()
+        end)
+    end
+    if not ok or not result then
+        error("[Nyansaken] Failed to load Rayfield UI library: " .. tostring(result))
+    end
+    Rayfield = result
+end
 
 local Window = Rayfield:CreateWindow({
    Name = "Nyansaken Hub",
@@ -35,15 +63,15 @@ local Window = Rayfield:CreateWindow({
       Invite = "dsc.gg/nyansaken-hub",
       RememberJoins = true
    },
-   KeySystem = false, -- Set this to true to use our key system
+   KeySystem = false,
    KeySettings = {
       Title = "Nyan-System",
       Subtitle = "Key System",
-      Note = "(dsc.gg/nyansaken-hub) - Join our discord right now", -- Use this to tell the user how to get a key
-      FileName = "nyansakenkey", -- It is recommended to use something unique as other scripts using Rayfield may overwrite your key file
-      SaveKey = true, -- The user's key will be saved, but if you change the key, they will be unable to use your script
-      GrabKeyFromSite = false, -- If this is true, set Key below to the RAW site you would like Rayfield to get the key from
-      Key = {"HELLNAHMAN", "ARTISTDOOFUS", "ADMINYANCIEL", "PDKLLISCOOL", "FREESCHLEP", "CHANCEMS4", "IgnahK Script Is Best", "GENSUPDATE"} -- List of keys that will be accepted by the system, can be RAW file links (pastebin, github etc) or simple strings ("hello","key22")
+      Note = "(dsc.gg/nyansaken-hub) - Join our discord right now",
+      FileName = "nyansakenkey",
+      SaveKey = true,
+      GrabKeyFromSite = false,
+      Key = {"HELLNAHMAN", "ARTISTDOOFUS", "ADMINYANCIEL", "PDKLLISCOOL", "FREESCHLEP", "CHANCEMS4", "IgnahK Script Is Best", "GENSUPDATE"}
    }
 })
 
@@ -167,6 +195,16 @@ getgenv().predictionValue = 4
 getgenv().killerNames = {"c00lkidd", "Jason", "JohnDoe", "1x1x1x1", "Noli", "Slasher"}
 getgenv().autoPunchOn = false
 getgenv().aimPunch = false
+getgenv().customPunchAnimId = ""
+getgenv().facingCheckEnabled = false
+
+local facingCheckEnabled = false
+local function isFacing(myRoot, targetRoot)
+    if not myRoot or not targetRoot then return true end
+    local toTarget = (targetRoot.Position - myRoot.Position).Unit
+    local look = myRoot.CFrame.LookVector
+    return toTarget:Dot(look) > 0.25
+end
 
 -- KillersFolder resolved after resolveFolder() is defined (see ESP section)
 
@@ -2204,6 +2242,13 @@ Combat:CreateToggle({
 })
 
 -- Functions
+local isChargeActive = false
+local chargecontrol = false
+local toggled = false
+local connection = nil
+local ORIGINAL_DASH_SPEED = 60
+local DEFAULT_WALK_SPEED = 16
+
 local function setupCharacter(character)
     local Humanoid = character:WaitForChild("Humanoid")
     local HumanoidRootPart = character:WaitForChild("HumanoidRootPart")
@@ -3766,7 +3811,7 @@ getgenv().device = getgenv().player:GetAttribute("Device")
 
 -- Nếu device là table, lấy phần tử đầu tiên
 if type(getgenv().device) == "table" then
-    getgenv().device = genv().device[1]
+    getgenv().device = getgenv().device[1]
 end
 
 getgenv().device = tostring(getgenv().device or "PC") -- đảm bảo là string và có giá trị mặc định
@@ -5054,7 +5099,7 @@ local function refreshAll()
 	populateDropdown(newList) -- GUI 1
 	populateDropdown2(newList) -- GUI 2
 	if #newList > 0 then
-		selectedEmote = selectedEmote or newList[F1]
+		selectedEmote = selectedEmote or newList[1]
 		selectedEmote2 = selectedEmote2 or newList[1]
 		dropdownButton.Text = "Emote: " .. selectedEmote
 		dropdownButton2.Text = "Emote: " .. selectedEmote2
