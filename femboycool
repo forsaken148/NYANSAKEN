@@ -35,52 +35,42 @@ getgenv().RemoteEvent = getgenv().Remote
 
 --=Hub=
 
-local Rayfield
+-- WindUI Loader
+local Wind
 do
     local ok, result = pcall(function()
-        return loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+        return loadstring(game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua"))()
     end)
     if not ok or not result then
-        ok, result = pcall(function()
-            return loadstring(game:HttpGet('https://raw.githubusercontent.com/SiriusSoftwareLtd/Rayfield/main/source.lua'))()
-        end)
+        error("[Nyansaken] Failed to load WindUI library: " .. tostring(result))
     end
-    if not ok or not result then
-        error("[Nyansaken] Failed to load Rayfield UI library: " .. tostring(result))
-    end
-    Rayfield = result
+    Wind = result
 end
 
-local Window = Rayfield:CreateWindow({
-   Name = "Nyansaken Hub",
-   Icon = 0,
-   LoadingTitle = "Loading Nyansaken Hub...",
-   LoadingSubtitle = "by PKDLL",
-   ShowText = "Nyansaken",
-   Theme = "Default",
-   ToggleUIKeybind = "K",
-   DisableRayfieldPrompts = true,
-   DisableBuildWarnings = true,
-   ConfigurationSaving = {
-      Enabled = true,
-      FolderName = "NyansakenHub",
-      FileName = "NyansakenHub"
-   },
-   Discord = {
-      Enabled = false,
-      Invite = "nyansaken-hub",
-      RememberJoins = true
-   },
-   KeySystem = false,
-   KeySettings = {
-      Title = "Nyan-System",
-      Subtitle = "Key System",
-      Note = "Join discord for key",
-      FileName = "nyansakenkey",
-      SaveKey = true,
-      GrabKeyFromSite = false,
-      Key = {"HELLNAHMAN", "ARTISTDOOFUS", "ADMINYANCIEL", "PDKLLISCOOL", "FREESCHLEP", "CHANCEMS4", "IgnahK Script Is Best", "GENSUPDATE"}
-   }
+-- Alias so existing Rayfield:Notify() calls still work
+local Rayfield = {
+    Notify = function(_, opts)
+        Wind:Notify({
+            Title   = opts.Title   or "Nyansaken Hub",
+            Content = opts.Content or "",
+            Duration = opts.Duration or 4,
+            Icon    = "bell",
+        })
+    end,
+    LoadConfiguration = function() end,
+}
+
+local Window = Wind:CreateWindow({
+    Name        = "Nyansaken Hub",
+    Subtitle    = "by PKDLL",
+    KeySystem   = false,
+    SaveConfig  = true,
+    ConfigFolder = "NyansakenHub",
+    IntroEnabled = true,
+    IntroTitle  = "Nyansaken Hub",
+    IntroIcon   = "https://www.roblox.com/asset/?id=4483362458",
+    Icon        = "https://www.roblox.com/asset/?id=4483362458",
+    ToggleKey   = Enum.KeyCode.K,
 })
 
 -- IDs.
@@ -242,15 +232,15 @@ getgenv().punchAnimIds = {
     "155783209463712"
 }
 
--- Tabs (numeric icon ids — avoid unsupported lucide names crashing UI)
-local Combat = Window:CreateTab("Combat", 4483362458)
-local Generators = Window:CreateTab("Generators", 4483362458)
-local ESP = Window:CreateTab("ESP", 4483362458)
-local StaminaSet = Window:CreateTab("Stamina Settings", 4483362458)
-local Aimbot = Window:CreateTab("Aimbot", 4483362458)
-local Miscs = Window:CreateTab("Misc", 4483362458)
-local AntiSlows = Window:CreateTab("Anti Slow", 4483362458)
-local AchieveTab = Window:CreateTab("Achievements", 4483362458)
+-- Tabs
+local Combat    = Window:CreateTab({ Title = "Combat",          Icon = "sword" })
+local Generators= Window:CreateTab({ Title = "Generators",      Icon = "zap" })
+local ESP       = Window:CreateTab({ Title = "ESP",             Icon = "eye" })
+local StaminaSet= Window:CreateTab({ Title = "Stamina Settings",Icon = "activity" })
+local Aimbot    = Window:CreateTab({ Title = "Aimbot",          Icon = "crosshair" })
+local Miscs     = Window:CreateTab({ Title = "Misc",            Icon = "settings" })
+local AntiSlows = Window:CreateTab({ Title = "Anti Slow",       Icon = "shield" })
+local AchieveTab= Window:CreateTab({ Title = "Achievements",    Icon = "award" })
 
 -- == Variables ==
 local genEnabled = false
@@ -261,22 +251,23 @@ local lt = 0
 
 -- == UI Elements ==
 local autoGenToggle = Generators:CreateToggle({
-	Name = "Auto Do Generator",
-	CurrentValue = genEnabled,
-	Flag = "AutoGenToggle",
-	Callback = function(Value)
+    Title = "Auto Do Generator",
+    Default = false,
+    Flag = "AutoGenToggle",
+    Callback = function(Value)
 		genEnabled = Value
 	end,
 })
 
 local genIntervalSlider = Generators:CreateSlider({
-	Name = "Do Generator Interval (Seconds)",
-	Range = {1, 15},
-	Increment = 0.25,
-	Suffix = "s",
-	CurrentValue = genInterval,
-	Flag = "GenIntervalSlider",
-	Callback = function(Value)
+    Title = "Do Generator Interval (Seconds)",
+    Min = 1,
+    Max = 15,
+    Increment = 0.25,
+    Suffix = "s",
+    Flag = "GenIntervalSlider",
+    Default = genInterval,
+    Callback = function(Value)
 		genInterval = Value
 	end,
 })
@@ -326,19 +317,19 @@ local itemESPEnabled = false
 ESP:CreateSection("Main ESP")
 
 ESP:CreateToggle({
-   Name = "Killers ESP",
-   CurrentValue = false,
-   Flag = "KillersESP",
-   Callback = function(Value)
+    Title = "Killers ESP",
+    Default = false,
+    Flag = "KillersESP",
+    Callback = function(Value)
       killersESPToggle = Value
    end,
 })
 
 ESP:CreateToggle({
-   Name = "Survivors ESP",
-   CurrentValue = false,
-   Flag = "SurvivorsESP",
-   Callback = function(Value)
+    Title = "Survivors ESP",
+    Default = false,
+    Flag = "SurvivorsESP",
+    Callback = function(Value)
       survivorsESPToggle = Value
    end,
 })
@@ -939,31 +930,29 @@ function disableItemESP()
 end
 
 ESP:CreateToggle({
-	Name = "Items ESP",
-	CurrentValue = false,
-	Flag = "ItemESP_Toggle",
-	Callback = function(Value)
+    Title = "Items ESP",
+    Default = false,
+    Flag = "ItemESP_Toggle",
+    Callback = function(Value)
 		itemESPEnabled = Value
 		if itemESPEnabled then
 			enableItemESP()
 		else
 			disableItemESP()
-		end
-	end,
+		end,
 })
 
 ESP:CreateToggle({
-   Name = "Generators ESP",
-   CurrentValue = false,
-   Flag = "GeneratorsESP",
-   Callback = function(Value)
+    Title = "Generators ESP",
+    Default = false,
+    Flag = "GeneratorsESP",
+    Callback = function(Value)
       generatorESPEnabled = Value
       if Value then
          startGeneratorESP()
       else
          stopGeneratorESP()
-      end
-   end,
+      end,
 })
 
 local ingame = (workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Ingame"))
@@ -1230,30 +1219,30 @@ end)
 --=====================
 ESP:CreateSection("Builderman ESP")
 ESP:CreateToggle({
-	Name = "Dispenser ESP",
-	CurrentValue = false,
-	Flag = "ToggleBuilderDispenserESP",
-	Callback = function(v) if v then EnableDispenserESP() else DisableDispenserESP() end end
+    Title = "Dispenser ESP",
+    Default = false,
+    Flag = "ToggleBuilderDispenserESP",
+    Callback = function(v) if v then EnableDispenserESP() else DisableDispenserESP() end,
 })
 ESP:CreateToggle({
-	Name = "Sentry ESP",
-	CurrentValue = false,
-	Flag = "ToggleBuilderSentryESP",
-	Callback = function(v) if v then EnableSentryESP() else DisableSentryESP() end end
+    Title = "Sentry ESP",
+    Default = false,
+    Flag = "ToggleBuilderSentryESP",
+    Callback = function(v) if v then EnableSentryESP() else DisableSentryESP() end,
 })
 
 ESP:CreateSection("Taph ESP")
 ESP:CreateToggle({
-	Name = "Tripwire ESP",
-	CurrentValue = false,
-	Flag = "ToggleBuilderTripwareESP",
-	Callback = function(v) if v then EnableTripwareESP() else DisableTripwareESP() end end
+    Title = "Tripwire ESP",
+    Default = false,
+    Flag = "ToggleBuilderTripwareESP",
+    Callback = function(v) if v then EnableTripwareESP() else DisableTripwareESP() end,
 })
 ESP:CreateToggle({
-	Name = "Subspace Tripmine ESP",
-	CurrentValue = false,
-	Flag = "ToggleBuilderSubspaceESP",
-	Callback = function(v) if v then EnableSubspaceESP() else DisableSubspaceESP() end end
+    Title = "Subspace Tripmine ESP",
+    Default = false,
+    Flag = "ToggleBuilderSubspaceESP",
+    Callback = function(v) if v then EnableSubspaceESP() else DisableSubspaceESP() end,
 })
 
 local Camera = workspace.CurrentCamera
@@ -1282,8 +1271,8 @@ getgenv().AimbotConfig.SelectedSkills = getgenv().AimbotConfig.SelectedSkills or
 Aimbot:CreateSection("Shedletsky")
 -- Slash
 Aimbot:CreateToggle({
-    Name = "Aimbot Slash",
-    CurrentValue = getgenv().AimbotConfig.Slash.Enabled,
+    Title = "Aimbot Slash",
+    Default = false,
     Flag = "AutoAimSlash",
     Callback = function(Value)
         getgenv().AimbotConfig.Slash.Enabled = Value
@@ -1291,24 +1280,26 @@ Aimbot:CreateToggle({
 })
 
 Aimbot:CreateSlider({
-    Name = "Smoothness Slash",
-    Range = {0, 101},
+    Title = "Smoothness Slash",
+    Min = 0,
+    Max = 101,
     Increment = 1,
     Suffix = "ms",
-    CurrentValue = getgenv().AimbotConfig.Slash.Smoothness * 100,
     Flag = "SmoothnessSlash",
+    Default = getgenv().AimbotConfig.Slash.Smoothness * 100,
     Callback = function(Value)
         getgenv().AimbotConfig.Slash.Smoothness = Value / 100
     end,
 })
 
 Aimbot:CreateSlider({
-    Name = "Prediction Slash",
-    Range = {0, 2},
+    Title = "Prediction Slash",
+    Min = 0,
+    Max = 2,
     Increment = 0.05,
     Suffix = "s",
-    CurrentValue = getgenv().AimbotConfig.Slash.Prediction,
     Flag = "PredictionSlash",
+    Default = getgenv().AimbotConfig.Slash.Prediction,
     Callback = function(Value)
         getgenv().AimbotConfig.Slash.Prediction = Value
     end,
@@ -1318,8 +1309,8 @@ Aimbot:CreateSlider({
 Aimbot:CreateSection("Chance")
 -- Shoot
 Aimbot:CreateToggle({
-    Name = "Aimbot One Shot",
-    CurrentValue = getgenv().AimbotConfig.Shoot.Enabled,
+    Title = "Aimbot One Shot",
+    Default = false,
     Flag = "AutoAimShoot",
     Callback = function(Value)
         getgenv().AimbotConfig.Shoot.Enabled = Value
@@ -1327,24 +1318,26 @@ Aimbot:CreateToggle({
 })
 
 Aimbot:CreateSlider({
-    Name = "Smoothness One Shot",
-    Range = {0, 101},
+    Title = "Smoothness One Shot",
+    Min = 0,
+    Max = 101,
     Increment = 1,
     Suffix = "ms",
-    CurrentValue = getgenv().AimbotConfig.Shoot.Smoothness * 100,
     Flag = "SmoothnessShoot",
+    Default = getgenv().AimbotConfig.Shoot.Smoothness * 100,
     Callback = function(Value)
         getgenv().AimbotConfig.Shoot.Smoothness = Value / 100
     end,
 })
 
 Aimbot:CreateSlider({
-    Name = "Prediction One Shot",
-    Range = {0, 2},
+    Title = "Prediction One Shot",
+    Min = 0,
+    Max = 2,
     Increment = 0.05,
     Suffix = "s",
-    CurrentValue = getgenv().AimbotConfig.Shoot.Prediction,
     Flag = "PredictionShoot",
+    Default = getgenv().AimbotConfig.Shoot.Prediction,
     Callback = function(Value)
         getgenv().AimbotConfig.Shoot.Prediction = Value
     end,
@@ -1354,8 +1347,8 @@ Aimbot:CreateSlider({
 Aimbot:CreateParagraph({Title = "True One Shot Aimbot", Content = "For Chance True One Shot Only"})
 
 Aimbot:CreateToggle({
-    Name = "Aimbot True One Shot",
-    CurrentValue = getgenv().AimbotConfig.TrueShoot.Enabled,
+    Title = "Aimbot True One Shot",
+    Default = false,
     Flag = "AutoAimTrueShoot",
     Callback = function(Value)
         getgenv().AimbotConfig.TrueShoot.Enabled = Value
@@ -1363,24 +1356,26 @@ Aimbot:CreateToggle({
 })
 
 Aimbot:CreateSlider({
-    Name = "Smoothness True One Shot",
-    Range = {0, 101},
+    Title = "Smoothness True One Shot",
+    Min = 0,
+    Max = 101,
     Increment = 1,
     Suffix = "ms",
-    CurrentValue = getgenv().AimbotConfig.TrueShoot.Smoothness * 100,
     Flag = "SmoothnessTrueShoot",
+    Default = getgenv().AimbotConfig.TrueShoot.Smoothness * 100,
     Callback = function(Value)
         getgenv().AimbotConfig.TrueShoot.Smoothness = Value / 100
     end,
 })
 
 Aimbot:CreateSlider({
-    Name = "Prediction True One Shot",
-    Range = {0, 2},
+    Title = "Prediction True One Shot",
+    Min = 0,
+    Max = 2,
     Increment = 0.05,
     Suffix = "s",
-    CurrentValue = getgenv().AimbotConfig.TrueShoot.Prediction,
     Flag = "PredictionTrueShoot",
+    Default = getgenv().AimbotConfig.TrueShoot.Prediction,
     Callback = function(Value)
         getgenv().AimbotConfig.TrueShoot.Prediction = Value
     end,
@@ -1389,8 +1384,8 @@ Aimbot:CreateSlider({
 Aimbot:CreateParagraph({Title = "360 One Shot Aimbot", Content = "For Chance 360 One Shot Only"})
 
 Aimbot:CreateToggle({
-    Name = "Aimbot 360 One Shot",
-    CurrentValue = getgenv().AimbotConfig["360Shoot"].Enabled,
+    Title = "Aimbot 360 One Shot",
+    Default = false,
     Flag = "AutoAim360Shoot",
     Callback = function(Value)
         getgenv().AimbotConfig["360Shoot"].Enabled = Value
@@ -1398,24 +1393,26 @@ Aimbot:CreateToggle({
 })
 
 Aimbot:CreateSlider({
-    Name = "Smoothness 360 One Shot",
-    Range = {0, 101},
+    Title = "Smoothness 360 One Shot",
+    Min = 0,
+    Max = 101,
     Increment = 1,
     Suffix = "ms",
-    CurrentValue = getgenv().AimbotConfig["360Shoot"].Smoothness * 100,
     Flag = "Smoothness360Shoot",
+    Default = getgenv().AimbotConfig["360Shoot"].Smoothness * 100,
     Callback = function(Value)
         getgenv().AimbotConfig["360Shoot"].Smoothness = Value / 100
     end,
 })
 
 Aimbot:CreateSlider({
-    Name = "Prediction 360 One Shot",
-    Range = {0, 2},
+    Title = "Prediction 360 One Shot",
+    Min = 0,
+    Max = 2,
     Increment = 0.05,
     Suffix = "s",
-    CurrentValue = getgenv().AimbotConfig["360Shoot"].Prediction,
     Flag = "Prediction360Shoot",
+    Default = getgenv().AimbotConfig["360Shoot"].Prediction,
     Callback = function(Value)
         getgenv().AimbotConfig["360Shoot"].Prediction = Value
     end,
@@ -1425,8 +1422,8 @@ Aimbot:CreateSlider({
 Aimbot:CreateSection("Elliot")
 
 Aimbot:CreateToggle({
-    Name = "Aimbot Throw Pizza",
-    CurrentValue = getgenv().AimbotConfig.ThrowPizza.Enabled,
+    Title = "Aimbot Throw Pizza",
+    Default = false,
     Flag = "AutoAimThrowPizza",
     Callback = function(Value)
         getgenv().AimbotConfig.ThrowPizza.Enabled = Value
@@ -1434,24 +1431,26 @@ Aimbot:CreateToggle({
 })
 
 Aimbot:CreateSlider({
-    Name = "Smoothness Throw Pizza",
-    Range = {0, 101},
+    Title = "Smoothness Throw Pizza",
+    Min = 0,
+    Max = 101,
     Increment = 1,
     Suffix = "ms",
-    CurrentValue = getgenv().AimbotConfig.ThrowPizza.Smoothness * 100,
     Flag = "SmoothnessThrowPizza",
+    Default = getgenv().AimbotConfig.ThrowPizza.Smoothness * 100,
     Callback = function(Value)
         getgenv().AimbotConfig.ThrowPizza.Smoothness = Value / 100
     end,
 })
 
 Aimbot:CreateSlider({
-    Name = "Prediction Throw Pizza",
-    Range = {0, 2},
+    Title = "Prediction Throw Pizza",
+    Min = 0,
+    Max = 2,
     Increment = 0.2,
     Suffix = "s",
-    CurrentValue = getgenv().AimbotConfig.ThrowPizza.Prediction,
     Flag = "PredictionThrowPizza",
+    Default = getgenv().AimbotConfig.ThrowPizza.Prediction,
     Callback = function(Value)
         getgenv().AimbotConfig.ThrowPizza.Prediction = Value
     end,
@@ -1461,8 +1460,8 @@ Aimbot:CreateSlider({
 Aimbot:CreateSection("Killers")
 
 Aimbot:CreateToggle({
-    Name = "Killers's Aimbot",
-    CurrentValue = getgenv().AimbotConfig.Killers.Enabled,
+    Title = "Killers's Aimbot",
+    Default = false,
     Flag = "EnableAimbotAll",
     Callback = function(Value)
         getgenv().AimbotConfig.Killers.Enabled = Value
@@ -1664,74 +1663,64 @@ local sprintSpeed = 26
 local staminaLossDisabled = false
 
 StaminaSet:CreateToggle({
-   Name = "Inj3ct Stamina",
-   CurrentValue = false,
-   Flag = "StaminaLoopToggle",
-   Callback = function(Value)
+    Title = "Inj3ct Stamina",
+    Default = false,
+    Flag = "StaminaLoopToggle",
+    Callback = function(Value)
       staminaLoopToggle = Value
    end,
 })
 
 StaminaSet:CreateInput({
-   Name = "Max Stamina",
-   PlaceholderText = "e.g. 100",
-   CurrentValue = tostring(maxStamina),
-   RemoveTextAfterFocusLost = false,
-   Flag = "MaxStaminaInput",
-   Callback = function(Text)
+    Title = "Max Stamina",
+    Placeholder = "e.g. 100",
+    Flag = "MaxStaminaInput",
+    Callback = function(Text)
       maxStamina = tonumber(Text) or maxStamina
    end,
 })
 
 StaminaSet:CreateInput({
-   Name = "Min Stamina",
-   PlaceholderText = "e.g. 0",
-   CurrentValue = tostring(minStamina),
-   RemoveTextAfterFocusLost = false,
-   Flag = "MinStaminaInput",
-   Callback = function(Text)
+    Title = "Min Stamina",
+    Placeholder = "e.g. 0",
+    Flag = "MinStaminaInput",
+    Callback = function(Text)
       minStamina = tonumber(Text) or minStamina
    end,
 })
 
 StaminaSet:CreateInput({
-   Name = "Stamina Gain",
-   PlaceholderText = "e.g. 10",
-   CurrentValue = tostring(staminaGain),
-   RemoveTextAfterFocusLost = false,
-   Flag = "StaminaGainInput",
-   Callback = function(Text)
+    Title = "Stamina Gain",
+    Placeholder = "e.g. 10",
+    Flag = "StaminaGainInput",
+    Callback = function(Text)
       staminaGain = tonumber(Text) or staminaGain
    end,
 })
 
 StaminaSet:CreateInput({
-   Name = "Stamina Loss",
-   PlaceholderText = "e.g. 10",
-   CurrentValue = tostring(staminaLoss),
-   RemoveTextAfterFocusLost = false,
-   Flag = "StaminaLossInput",
-   Callback = function(Text)
+    Title = "Stamina Loss",
+    Placeholder = "e.g. 10",
+    Flag = "StaminaLossInput",
+    Callback = function(Text)
       staminaLoss = tonumber(Text) or staminaLoss
    end,
 })
 
 StaminaSet:CreateInput({
-   Name = "Sprint Speed",
-   PlaceholderText = "e.g. 26",
-   CurrentValue = tostring(sprintSpeed),
-   RemoveTextAfterFocusLost = false,
-   Flag = "SprintSpeedInput",
-   Callback = function(Text)
+    Title = "Sprint Speed",
+    Placeholder = "e.g. 26",
+    Flag = "SprintSpeedInput",
+    Callback = function(Text)
       sprintSpeed = tonumber(Text) or sprintSpeed
    end,
 })
 
 StaminaSet:CreateToggle({
-   Name = "Disable Stamina Loss",
-   CurrentValue = false,
-   Flag = "ToggleStaminaLossDisabled",
-   Callback = function(Value)
+    Title = "Disable Stamina Loss",
+    Default = false,
+    Flag = "ToggleStaminaLossDisabled",
+    Callback = function(Value)
       staminaLossDisabled = Value
    end,
 })
@@ -1843,17 +1832,16 @@ end
 -- Tạo toggle cho từng loại
 for name, config in pairs(AntiSlowConfigs) do
     AntiSlows:CreateToggle({
-        Name = "Anti-Slow " .. name,
-        CurrentValue = false,
-        Flag = "AntiSlow" .. name,
-        Callback = function(value)
+    Title = "Anti-Slow ",
+    Default = false,
+    Flag = "AntiSlow",
+    Callback = function(value)
             if value then
                 startAntiSlow(config)
             else
                 stopAntiSlow(config)
-            end
-        end
-    })
+            end,
+})
 end
 
 -- Variables
@@ -2074,8 +2062,8 @@ end
 
 Combat:CreateSection("c00lkidd")
 Combat:CreateToggle({
-    Name = "Walkspeed Override Controller",
-    CurrentValue = false,
+    Title = "Walkspeed Override Controller",
+    Default = false,
     Flag = "AutoMove",
     Callback = function(value)
         if value then
@@ -2083,22 +2071,19 @@ Combat:CreateToggle({
         else
             if globalEnv.connection then
                 globalEnv.connection:Disconnect()
-            end
-        end
-    end
+            end,
 })
 
 Combat:CreateToggle({
-    Name = "Walkspeed-Override Ignore Objectables",
-    CurrentValue = false,
+    Title = "Walkspeed-Override Ignore Objectables",
+    Default = false,
     Flag = "IgnoreC00lkidd",
     Callback = function(Value)
         if Value then
             getgenv().EnableC00lkidd()
         else
             getgenv().DisableC00lkidd()
-        end
-    end
+        end,
 })
 
 
@@ -2224,29 +2209,27 @@ end
 Combat:CreateSection("Noli")
 
 Combat:CreateToggle({
-    Name = "Void Rush Controller",
-    CurrentValue = false,
+    Title = "Void Rush Controller",
+    Default = false,
     Callback = function(value)
         VoidRushController.Toggle = value
         if value then
             VoidRushController:CheckVoidRush()
         else
             VoidRushController:FullCleanup()
-        end
-    end,
+        end,
 })
 
 Combat:CreateToggle({
-    Name = "Void-Rush Ignore Objectables",
-    CurrentValue = false,
+    Title = "Void-Rush Ignore Objectables",
+    Default = false,
     Flag = "IgnoreVoidRush",
     Callback = function(Value)
         if Value then
             getgenv().EnableVoidRush()
         else
             getgenv().DisableVoidRush()
-        end
-    end
+        end,
 })
 
 -- Functions
@@ -2321,16 +2304,15 @@ end)
 
 Combat:CreateSection("Dusekkar")
 Combat:CreateToggle({
-    Name = "Anti-Cancelled Protection",
-    CurrentValue = false,
+    Title = "Anti-Cancelled Protection",
+    Default = false,
     Flag = "ProtectionDusekkar",
     Callback = function(Value)
         if Value then
             getgenv().EnableProtection()
         else
             getgenv().DisableProtection()
-        end
-    end
+        end,
 })
 
 -- // Full Hitbox Extender + Remote Hook with Prediction (Animation-Based Target)
@@ -2611,8 +2593,8 @@ end
 Combat:CreateSection("Hitbox Settings")
 
 Combat:CreateToggle({
-    Name = "Silent Hitbox",
-    CurrentValue = false,
+    Title = "Silent Hitbox",
+    Default = false,
     Callback = function(state)
         if state then
             task.spawn(function()
@@ -2620,38 +2602,33 @@ Combat:CreateToggle({
             end)
         else
             getgenv().StopExtendingHitbox()
-        end
-    end
+        end,
 })
 
 Combat:CreateInput({
-    Name = "Silent Hitbox Distance",
-    PlaceholderText = "120",
-    RemoveTextAfterFocusLost = false,
+    Title = "Silent Hitbox Distance",
+    Placeholder = "120",
     Callback = function(Value)
         local num = tonumber(Value)
         if num then
             getgenv().HitboxRange = num
-        end
-    end
+        end,
 })
 
 Combat:CreateToggle({
-    Name = "Prediction Silent Hitbox",
-    CurrentValue = true,
+    Title = "Prediction Silent Hitbox",
+    Default = true,
     Callback = function(state)
         getgenv().PredictionEnabled = state
-    end
+    end,
 })
 
 Combat:CreateInput({
-    Name = "Prediction (s)",
-    PlaceholderText = "0.3",
-    RemoveTextAfterFocusLost = false,
+    Title = "Prediction (s)",
+    Placeholder = "0.3",
     Callback = function(Value)
         local num = tonumber(Value)
-        if num then getgenv().PredictionTime = num end
-    end
+        if num then getgenv().PredictionTime = num end,
 })
 
 
@@ -2732,16 +2709,15 @@ end
 
 Combat:CreateSection("Blindness")
 Combat:CreateToggle({
-    Name = "Anti Blindness",
-    CurrentValue = false,
+    Title = "Anti Blindness",
+    Default = false,
     Flag = "RemoveBlindness",
     Callback = function(value)
         if value then
             getgenv().enableRemoveEffects()
         else
             getgenv().disableRemoveEffects()
-        end
-    end
+        end,
 })
 
 -- Hàm lấy GUI an toàn
@@ -2763,25 +2739,26 @@ local Delay = 0.25       -- Delay cố định
 Combat:CreateSection("Chance")
 -- Toggle Auto Coin Flip
 Combat:CreateToggle({
-    Name = "Auto CoinFlip",
-    CurrentValue = false,
+    Title = "Auto CoinFlip",
+    Default = false,
     Flag = "AutoCoinFlip",
     Callback = function(value)
         AutoCoinFlip = value
-    end
+    end,
 })
 
 -- Slider giới hạn charges
 Combat:CreateSlider({
-    Name = "Charges",
-    Range = {1, 3},
+    Title = "Charges",
+    Min = 1,
+    Max = 3,
     Increment = 1,
     Suffix = "charges",
-    CurrentValue = MaxCharges,
     Flag = "MaxChargesSlider",
+    Default = MaxCharges,
     Callback = function(value)
         MaxCharges = value
-    end
+    end,
 })
 
 -- Thiết lập Remote chính
@@ -2838,16 +2815,15 @@ getgenv().deactivateHook = function(targetRemote)
 end
 
 Combat:CreateToggle({
-    Name = "Chance True One Shot",
-    CurrentValue = false,
+    Title = "Chance True One Shot",
+    Default = false,
     Flag = "ChanceTrueShoot",
     Callback = function(value)
         if value then
             getgenv().activateHook("ChanceFireShot")
         else
             getgenv().deactivateHook("ChanceFireShot")
-        end
-    end
+        end,
 })
 
 -- Loop auto coin flip
@@ -2871,8 +2847,8 @@ end)
 
 Combat:CreateSection("Guest 1337 -- Charge")
 Combat:CreateToggle({
-    Name = "Charge Controller",
-    CurrentValue = false,
+    Title = "Charge Controller",
+    Default = false,
     Flag = "ChargeControlToggle",
     Callback = function(Value)
         toggled = Value
@@ -2881,21 +2857,19 @@ Combat:CreateToggle({
         else
             chargecontrol = false
             stopCharge()
-        end
-    end
+        end,
 })
 
 Combat:CreateToggle({
-    Name = "Charge Ignore Objectables",
-    CurrentValue = false,
+    Title = "Charge Ignore Objectables",
+    Default = false,
     Flag = "IgnoreCharge",
     Callback = function(Value)
         if Value then
             getgenv().EnableCharge()
         else
             getgenv().DisableCharge()
-        end
-    end
+        end,
 })
 
 
@@ -2968,36 +2942,38 @@ refreshDaggerRef()
 Combat:CreateSection("Two Time")
 -- Backstab Toggle
 Combat:CreateToggle({
-    Name = "Auto Backstab",
-    CurrentValue = false,
+    Title = "Auto Backstab",
+    Default = false,
     Flag = "BackstabEnabled",
     Callback = function(value)
         enabled = value
-    end
+    end,
 })
 
 -- Range
 Combat:CreateSlider({
-    Name = "Range",
-    Range = {1, 20},
+    Title = "Range",
+    Min = 1,
+    Max = 20,
     Increment = 1,
     Suffix = "studs",
-    CurrentValue = 4,
     Flag = "BackstabRange",
+    Default = 4,
     Callback = function(value)
         range = value
-    end
+    end,
 })
 
 -- Mode
 Combat:CreateDropdown({
-    Name = "Mode",
-    Options = {"Behind", "Around"},
-    CurrentOption = "Behind",
+    Title = "Mode",
+    Values = {"Behind", "Around"},
+    Default = "Behind",
+    Multi = false,
     Flag = "BackstabMode",
     Callback = function(option)
         mode = option
-    end
+    end,
 })
 
 -- Main RenderStepped logic
@@ -3241,8 +3217,8 @@ end
 Combat:CreateSection("Guest 1337 -- Auto Block")
 
 Combat:CreateToggle({
-    Name = "Auto Block (80% Accurate)",
-    CurrentValue = false,
+    Title = "Auto Block (80% Accurate)",
+    Default = false,
     Flag = "AutoBlockAudio",
     Callback = function(state)
         getgenv().autoBlockAudioOn = state
@@ -3251,13 +3227,12 @@ Combat:CreateToggle({
 
 
 Combat:CreateInput({
-    Name = "Block Range",
-    PlaceholderText = "18",
-    RemoveTextAfterFocusLost = false,
+    Title = "Block Range",
+    Placeholder = "18",
     Callback = function(Text)
         getgenv().detectionRange = tonumber(Text) or getgenv().detectionRange
         getgenv().detectionRangeSq = getgenv().detectionRange * getgenv().detectionRange
-    end
+    end,
 })
 
 getgenv().detectionCircles = {} -- store all killer circles
@@ -3330,36 +3305,37 @@ end)
 
 -- Rayfield toggle
 Combat:CreateToggle({
-    Name = "Range Visual",
-    CurrentValue = false,
+    Title = "Range Visual",
+    Default = false,
     Flag = "KillerCircleToggle",
     Callback = function(state)
         getgenv().killerCirclesVisible = state
         getgenv().refreshKillerCircles()
-    end
+    end,
 })
 
 Combat:CreateSection("Guest 1337 -- Auto Punch")
 
 Combat:CreateToggle({
-    Name = "Auto Punch",
-    CurrentValue = false,
-    Callback = function(Value) getgenv().autoPunchOn = Value end
+    Title = "Auto Punch",
+    Default = false,
+    Callback = function(Value) getgenv().autoPunchOn = Value end,
 })
 
 Combat:CreateToggle({
-    Name = "Punch Aimbot",
-    CurrentValue = false,
-    Callback = function(Value) getgenv().aimPunch = Value end
+    Title = "Punch Aimbot",
+    Default = false,
+    Callback = function(Value) getgenv().aimPunch = Value end,
 })
 
 Combat:CreateSlider({
-    Name = "Aim Prediction",
-    Range = {0, 10},
+    Title = "Aim Prediction",
+    Min = 0,
+    Max = 10,
     Increment = 0.1,
     Suffix = "studs",
-    CurrentValue = getgenv().predictionValue,
     Flag = "PredictionSlider",
+    Default = getgenv().predictionValue,
     Callback = function(Value)
         getgenv().predictionValue = Value
     end,
@@ -3762,46 +3738,42 @@ Combat:CreateSection("Killers Parry")
 
 -- Toggle & input RagingPace
 Combat:CreateToggle({
-    Name = "Auto Raging Pace",
-    CurrentValue = false,
+    Title = "Auto Raging Pace",
+    Default = false,
     Flag = "RagingPaceToggle",
     Callback = function(Value)
         enabledRaging = Value
     end,
 })
 Combat:CreateInput({
-    Name = "RagingPace Range (studs)",
-    PlaceholderText = tostring(RANGE_RAGING),
-    RemoveTextAfterFocusLost = false,
+    Title = "RagingPace Range (studs)",
+    Placeholder = "",
     Callback = function(Text)
         local num = tonumber(Text)
         if num and num > 0 then
             RANGE_RAGING = num
             savedRangeRaging.Value = num
-        end
-    end,
+        end,
 })
 
 -- Toggle & input Error404
 Combat:CreateToggle({
-    Name = "Auto 404Error",
-    CurrentValue = false,
+    Title = "Auto 404Error",
+    Default = false,
     Flag = "Error404Toggle",
     Callback = function(Value)
         enabled404 = Value
     end,
 })
 Combat:CreateInput({
-    Name = "404Error Range (studs)",
-    PlaceholderText = tostring(RANGE_404),
-    RemoveTextAfterFocusLost = false,
+    Title = "404Error Range (studs)",
+    Placeholder = "",
     Callback = function(Text)
         local num = tonumber(Text)
         if num and num > 0 then
             RANGE_404 = num
             savedRange404.Value = num
-        end
-    end,
+        end,
 })
 
 local char = Players.LocalPlayer.Character or Players.LocalPlayer.CharacterAdded:Wait()
@@ -3829,10 +3801,10 @@ Miscs:CreateSection("Device")
 
 -- Tạo dropdown
 Miscs:CreateDropdown({
-    Name = "Spoof Device",
-    Options = {"PC", "Mobile", "Console"},
-    CurrentOption = getgenv().device,
-    MultipleOptions = false,
+    Title = "Spoof Device",
+    Values = {"PC", "Mobile", "Console"},
+    Default = getgenv().device,
+    Multi = false,
     Callback = function(selectedOption)
         local selected = selectedOption[1]
         RemoteEvent:FireServer("SetDevice", selected)
@@ -3842,16 +3814,15 @@ Miscs:CreateDropdown({
 
 Miscs:CreateSection("Footsteps")
 Miscs:CreateToggle({
-    Name = "Anti Footsteps",
-    CurrentValue = false,
+    Title = "Anti Footsteps",
+    Default = false,
     Flag = "AntiFootsteps",
     Callback = function(value)
 		if value then
 			getgenv().HookFootstepPlayed(true)
 		else
 			getgenv().HookFootstepPlayed(false)
-        end
-    end,
+        end,
 })
 
 -- Dùng getgenv() để lưu biến toàn cục
@@ -3937,9 +3908,9 @@ getgenv().RunService = game:GetService("RunService")
 getgenv().brightLoop = nil
 
 Miscs:CreateToggle({
-    Name = "Full Brightness",
-    CurrentValue = false,
-    Flag = "BrightToggle", 
+    Title = "Full Brightness",
+    Default = false,
+    Flag = "BrightToggle",
     Callback = function(Value)
         if Value then
             -- Bật chế độ sáng
@@ -3955,43 +3926,26 @@ Miscs:CreateToggle({
                     if v:IsA("Atmosphere") then
                         v:Destroy()
                     end
-                end
-            end)
-        else
-            -- Tắt chế độ sáng
-            if getgenv().brightLoop then
-                getgenv().brightLoop:Disconnect()
-                getgenv().brightLoop = nil
-            end
-            -- Reset Lighting về mặc định
-            Lighting.Brightness = 1
-            Lighting.ClockTime = 12
-            Lighting.FogEnd = 1000
-            Lighting.GlobalShadows = true
-            Lighting.OutdoorAmbient = Color3.fromRGB(0, 0, 0)
-        end
-    end,
+                end,
 })
 
 Miscs:CreateSection("Stats")
 Miscs:CreateToggle({
-    Name = "Anti Hidden Stats",
-    CurrentValue = false,
+    Title = "Anti Hidden Stats",
+    Default = false,
     Flag = "AntiHiddenStats",
     Callback = function(value)
 		if value then
 			getgenv().togglePrivacy(true)
 		else
 			getgenv().togglePrivacy(false)
-        end
-    end,
+        end,
 })
 
 Miscs:CreateSection("FOV")
 Miscs:CreateInput({
-    Name = "Input FOV",
-    PlaceholderText = "80", -- text gợi ý mặc định
-    RemoveTextAfterFocusLost = false,
+    Title = "Input FOV",
+    Placeholder = "80",
     Flag = "FOVInput",
     Callback = function(thefoxtext)
         -- chuyển chuỗi nhập thành số
@@ -4010,8 +3964,7 @@ Miscs:CreateInput({
                         :WaitForChild("FieldOfView"),
                     fovvalueinput
                 )
-        end
-    end,
+        end,
 })
 
 Miscs:CreateSection("Items")
@@ -4071,10 +4024,10 @@ task.spawn(function()
 end)
 
 Miscs:CreateToggle({
-	Name = "Auto Pickup Drop Items (Working Ingame/Lobby)",
-	CurrentValue = false,
-	Flag = "AutoPickupTool",
-	Callback = function(Value)
+    Title = "Auto Pickup Drop Items (Working Ingame/Lobby)",
+    Default = false,
+    Flag = "AutoPickupTool",
+    Callback = function(Value)
 		autoPickupEnabled = Value
 	end,
 })
@@ -4115,27 +4068,25 @@ local function autoPickUpLoop()
 end
 
 Miscs:CreateToggle({
-    Name = "Auto Pick Up Near Items",
-    CurrentValue = false,
+    Title = "Auto Pick Up Near Items",
+    Default = false,
     Flag = "AutoPickUpItems",
     Callback = function(call)
         _G.pickUpNear = call
         if call then
             task.spawn(autoPickUpLoop)
-        end
-    end,
+        end,
 })
 
 Miscs:CreateToggle({
-    Name = "Auto Pick Up All Items",
-    CurrentValue = false,
+    Title = "Auto Pick Up All Items",
+    Default = false,
     Flag = "AutoPickUpAll",
     Callback = function(call)
         _G.pickUpAll = call
         if call then
             task.spawn(autoPickUpLoop)
-        end
-    end,
+        end,
 })
 
 -- === Section Creation ===
@@ -4150,72 +4101,25 @@ local loopThread
 local currentAnim = nil
 
 Miscs:CreateToggle({
-   Name = "Invisibility",
-   CurrentValue = false,
-   Flag = "ToggleAnimLoop",
-   Callback = function(Value)
+    Title = "Invisibility",
+    Default = false,
+    Flag = "ToggleAnimLoop",
+    Callback = function(Value)
       loopRunning = Value
 
       local speaker = Players.LocalPlayer
-      if not speaker or not speaker.Character then return end
-
-      local humanoid = speaker.Character:FindFirstChildOfClass("Humanoid")
-      if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R6 then
-         Rayfield:Notify({
-            Title = "R6 Required",
-            Content = "This only works with R6 rig!",
-            Duration = 5
-         })
-         return
-      end
-
-      if Value then
-         loopThread = task.spawn(function()
-            while loopRunning do
-               local anim = Instance.new("Animation")
-               anim.AnimationId = "rbxassetid://" .. animationId
-               local loadedAnim = humanoid:LoadAnimation(anim)
-               currentAnim = loadedAnim
-               loadedAnim.Looped = false
-               loadedAnim:Play()
-               loadedAnim:AdjustSpeed(animationSpeed)
-               task.wait(0.000001)
-            end
-         end)
-      else
-         if loopThread then
-            loopRunning = false
-            task.cancel(loopThread)
-         end
-         if currentAnim then
-            currentAnim:Stop()
-            currentAnim = nil
-         end
-         local Humanoid = speaker.Character:FindFirstChildOfClass("Humanoid") or speaker.Character:FindFirstChildOfClass("AnimationController")
-         if Humanoid then
-            for _, v in pairs(Humanoid:GetPlayingAnimationTracks()) do
-               v:AdjustSpeed(100000)
-            end
-         end
-         local animateScript = speaker.Character:FindFirstChild("Animate")
-         if animateScript then
-            animateScript.Disabled = true
-            animateScript.Disabled = false
-         end
-      end
-   end,
+      if not speaker or not speaker.Character then return end,
 })
 
 Miscs:CreateToggle({
-    Name = "CFrame Invisibility {Before Round Begins} (OP)",
-    CurrentValue = false,
+    Title = "CFrame Invisibility {Before Round Begins} (OP)",
+    Default = false,
     Callback = function(state)
         if state then
             getgenv().activateRemoteHook("UnreliableRemoteEvent", "UpdCF")
         else
             getgenv().deactivateRemoteHook("UnreliableRemoteEvent", "UpdCF")
-        end
-    end
+        end,
 })
 
 getgenv().Players = game:GetService("Players")
@@ -4327,22 +4231,21 @@ getgenv().player.CharacterAdded:Connect(getgenv().setupCharacter)
 Miscs:CreateSection("Animations")
 
 Miscs:CreateToggle({
-    Name = "Fake Injured Animations",
-    CurrentValue = false,
+    Title = "Fake Injured Animations",
+    Default = false,
     Flag = "CustomAnimationsToggle",
     Callback = function(value)
         getgenv().toggleEnabled = value
         if not value and getgenv().currentTrack then
             getgenv().currentTrack:Stop() -- Tắt animation khi toggle off
-        end
-    end
+        end,
 })
 
 Miscs:CreateSection("1x1x1x1")
 
 Miscs:CreateToggle({
-    Name = "Auto Close 1x1x1x1 Popups",
-    CurrentValue = false,
+    Title = "Auto Close 1x1x1x1 Popups",
+    Default = false,
     Flag = "Toggle_1x1Popup",
     Callback = function(Value)
         DoLoop = Value
@@ -4362,20 +4265,7 @@ Miscs:CreateToggle({
                             if val and val:IsA("NumberValue") then
                                 val.Value = 1
                             end
-                        end
-                        -- FOVMultipliers
-                        local fovMultipliers = survivor:FindFirstChild("FOVMultipliers")
-                        if fovMultipliers then
-                            local val = fovMultipliers:FindFirstChild("SlowedStatus")
-                            if val and val:IsA("NumberValue") then
-                                val.Value = 1
-                            end
-                        end
-                    end
-                end
-            end
-        end)
-    end
+                        end,
 })
 
 -- Services
@@ -4544,8 +4434,8 @@ end
 Miscs:CreateSection("Last Man Standing")
 
 Miscs:CreateToggle({
-    Name = "LMS Replacer Song",
-    CurrentValue = false,
+    Title = "LMS Replacer Song",
+    Default = false,
     Flag = "LMS_Toggle",
     Callback = function(value)
         getgenv().isToggleOn = value
@@ -4556,29 +4446,21 @@ Miscs:CreateToggle({
             if lastSurvivor and getgenv().originalSongId then
                 lastSurvivor.SoundId = getgenv().originalSongId
                 lastSurvivor:Play()
-            end
-            -- Reset globals
-            getgenv().currentLastSurvivor = nil
-            getgenv().currentSongId = nil
-            getgenv().originalSongId = nil
-            getgenv().isPlaying = false
-        end
-    end,
+            end,
 })
 
 -- Dropdown LMS song
 Miscs:CreateDropdown({
-    Name = "Custom LMS Song",
-    Options = options,
-    MultipleOptions = false,
+    Title = "Custom LMS Song",
+    Values = {"Option1"},
+    Default = "Option1",
+    Multi = false,
     Callback = function(selected)
         if type(selected) == "table" then
             getgenv().selectedSong = selected[1]
         else
             getgenv().selectedSong = selected
-        end
-
-    end,
+        end,
 })
 
 -- Heartbeat loop
@@ -4598,8 +4480,8 @@ end)
 
 -- Input box cho LMS custom
 Miscs:CreateInput({
-    Name = "Custom LMS Song URL",
-    PlaceholderText = "Raw Link MP3",
+    Title = "Custom LMS Song URL",
+    Placeholder = "Raw Link MP3",
     Callback = function(input)
         if input and input ~= "" then
             getgenv().customSongUrl = input
@@ -4612,19 +4494,7 @@ Miscs:CreateInput({
 
                 if not getgenv().originalSongId then
                     getgenv().originalSongId = lastSurvivor.SoundId
-                end
-
-                lastSurvivor.SoundId = soundAsset
-                lastSurvivor.Loaded:Wait()
-                lastSurvivor:Play()
-
-                getgenv().songStartTime = tick()
-                getgenv().currentSongDuration = lastSurvivor.TimeLength
-                getgenv().isPlaying = true
-                getgenv().currentLastSurvivor = lastSurvivor
-            end
-        end
-    end,
+                end,
 })
 
 -- Sử dụng getgenv() để lưu biến toàn cục
@@ -4634,8 +4504,8 @@ getgenv().connection = nil
 
 Miscs:CreateSection("Chat")
 Miscs:CreateToggle({
-    Name = "Toggle Chat Visibility",
-    CurrentValue = false,
+    Title = "Toggle Chat Visibility",
+    Default = false,
     Flag = "ChatWindowToggle",
     Callback = function(value)
         getgenv().chatEnabled = value
@@ -4649,11 +4519,7 @@ Miscs:CreateToggle({
             if getgenv().connection then
                 getgenv().connection:Disconnect()
                 getgenv().connection = nil
-            end
-            -- Tắt chat window khi toggle off
-            getgenv().chatWindow.Enabled = false
-        end
-    end
+            end,
 })
 
 -- ==== ACHIEVEMENTS SECTION ====
@@ -4665,23 +4531,23 @@ local function unlock(achieve)
 end
 
 AchieveTab:CreateButton({
-   Name = "[.] (Meet ogologl's best friend for the first time)",
-   Callback = function() unlock("MeetBrandon") end,
+    Title = "[.] (Meet ogologl's best friend for the first time)",
+    Callback = function() unlock("MeetBrandon") end,
 })
 
 AchieveTab:CreateButton({
-   Name = "[Meow meow meow] (Interact with the cat in the lobby more than 15 times)",
-   Callback = function() unlock("ILoveCats") end,
+    Title = "[Meow meow meow] (Interact with the cat in the lobby more than 15 times)",
+    Callback = function() unlock("ILoveCats") end,
 })
 
 AchieveTab:CreateButton({
-   Name = "[Coming straight from YOUR house.] (??? - I Love TV)",
-   Callback = function() unlock("TVTIME") end,
+    Title = "[Coming straight from YOUR house.] (??? - I Love TV)",
+    Callback = function() unlock("TVTIME") end,
 })
 
 AchieveTab:CreateButton({
-   Name = "[A Captain and his Ship] (Hear his tale)",
-   Callback = function() unlock("MeetDemophon") end,
+    Title = "[A Captain and his Ship] (Hear his tale)",
+    Callback = function() unlock("MeetDemophon") end,
 })
 
 local roundtime
@@ -4778,8 +4644,8 @@ Combat:CreateSection("Invisible Effect")
 
 -- Toggle thủ công
 Combat:CreateToggle({
-    Name = "Fully Invisible (Invisible Effect)",
-    CurrentValue = false,
+    Title = "Fully Invisible (Invisible Effect)",
+    Default = false,
     Flag = "InvisibleToggle",
     Callback = function(Value)
         genv.toggleValue = Value
@@ -4787,8 +4653,7 @@ Combat:CreateToggle({
             genv.updateToggle()
         else
             genv.handleToggle(false)
-        end
-    end
+        end,
 })
 
 -- Update when Survivor changes
@@ -5124,12 +4989,13 @@ end
 purchasedEmotesFolder.ChildAdded:Connect(refreshAll)
 purchasedEmotesFolder.ChildRemoved:Connect(refreshAll)
 pcall(function()
-    Rayfield:LoadConfiguration()
+    -- WindUI config is auto-loaded via SaveConfig = true
 end)
 pcall(function()
-    Rayfield:Notify({
-        Title = "Nyansaken Hub",
+    Wind:Notify({
+        Title   = "Nyansaken Hub",
         Content = "UI loaded. Press K to toggle.",
-        Duration = 4
+        Duration = 4,
+        Icon    = "check-circle",
     })
 end)
