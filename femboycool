@@ -45,29 +45,29 @@ end
 
 local Window = Rayfield:CreateWindow({
    Name = "Nyansaken Hub",
-   Icon = 119855670079790,
+   Icon = 0,
    LoadingTitle = "Loading Nyansaken Hub...",
    LoadingSubtitle = "by PKDLL",
    ShowText = "Nyansaken",
    Theme = "Default",
    ToggleUIKeybind = "K",
-   DisableRayfieldPrompts = false,
-   DisableBuildWarnings = false,
+   DisableRayfieldPrompts = true,
+   DisableBuildWarnings = true,
    ConfigurationSaving = {
       Enabled = true,
       FolderName = "NyansakenHub",
-      FileName = "Nyansaken Hub"
+      FileName = "NyansakenHub"
    },
    Discord = {
-      Enabled = true,
-      Invite = "dsc.gg/nyansaken-hub",
+      Enabled = false,
+      Invite = "nyansaken-hub",
       RememberJoins = true
    },
    KeySystem = false,
    KeySettings = {
       Title = "Nyan-System",
       Subtitle = "Key System",
-      Note = "(dsc.gg/nyansaken-hub) - Join our discord right now",
+      Note = "Join discord for key",
       FileName = "nyansakenkey",
       SaveKey = true,
       GrabKeyFromSite = false,
@@ -234,15 +234,15 @@ getgenv().punchAnimIds = {
     "155783209463712"
 }
 
--- Tabs
-local Combat = Window:CreateTab("Combat", "swords")
-local Generators = Window:CreateTab("Generators", "package-2")
-local ESP = Window:CreateTab("ESP", "scan-eye")
-local StaminaSet = Window:CreateTab("Stamina Settings", "footprints")
-local Aimbot = Window:CreateTab("Aimbot", "crosshair")
-local Miscs = Window:CreateTab("Misc", "circle-ellipsis")
-local AntiSlows = Window:CreateTab("Anti Slow", "accessibility")
-local AchieveTab = Window:CreateTab("Achievements", "medal")
+-- Tabs (numeric icon ids — avoid unsupported lucide names crashing UI)
+local Combat = Window:CreateTab("Combat", 4483362458)
+local Generators = Window:CreateTab("Generators", 4483362458)
+local ESP = Window:CreateTab("ESP", 4483362458)
+local StaminaSet = Window:CreateTab("Stamina Settings", 4483362458)
+local Aimbot = Window:CreateTab("Aimbot", 4483362458)
+local Miscs = Window:CreateTab("Misc", 4483362458)
+local AntiSlows = Window:CreateTab("Anti Slow", 4483362458)
+local AchieveTab = Window:CreateTab("Achievements", 4483362458)
 
 -- == Variables ==
 local genEnabled = false
@@ -357,12 +357,8 @@ local function resolveFolder(primaryPath, fallbacks)
             end
         end
     end
-    -- last resort: wait and retry
-    task.wait(5)
-    for _, desc in ipairs(workspace:GetDescendants()) do
-        if desc.Name == fallbacks[1] then return desc end
-    end
-    return Instance.new("Folder") -- dummy so nothing errors
+    -- no long block — return dummy so UI can finish loading
+    return Instance.new("Folder")
 end
 
 local killersFolder   = resolveFolder({"Players","Killers"},   {"Killers",  "KillersFolder",  "Killer"})
@@ -962,7 +958,9 @@ ESP:CreateToggle({
    end,
 })
 
-local ingame = workspace:WaitForChild("Map"):WaitForChild("Ingame")
+local ingame = (workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Ingame"))
+    or workspace:WaitForChild("Map", 10) and workspace.Map:WaitForChild("Ingame", 10)
+    or workspace
 
 --=====================
 -- Builderman ESP
@@ -1763,7 +1761,9 @@ end)
 
 
 
-local Survivors = workspace:WaitForChild("Players"):WaitForChild("Survivors")
+local Survivors = (workspace:FindFirstChild("Players") and workspace.Players:FindFirstChild("Survivors"))
+    or workspace:WaitForChild("Players", 10) and workspace.Players:WaitForChild("Survivors", 10)
+    or Instance.new("Folder")
 
 -- Cấu hình các loại Anti-Slow
 local AntiSlowConfigs = {
@@ -4340,7 +4340,9 @@ Miscs:CreateToggle({
         DoLoop = Value
         task.spawn(function()
             local player = game:GetService("Players").LocalPlayer
-            local Survivors = workspace:WaitForChild("Players"):WaitForChild("Survivors")
+            local Survivors = (workspace:FindFirstChild("Players") and workspace.Players:FindFirstChild("Survivors"))
+    or workspace:WaitForChild("Players", 10) and workspace.Players:WaitForChild("Survivors", 10)
+    or Instance.new("Folder")
             while DoLoop and task.wait() do
                 -- Anti-Slow SlowedStatus
                 for _, survivor in pairs(Survivors:GetChildren()) do
@@ -5113,4 +5115,13 @@ end
 
 purchasedEmotesFolder.ChildAdded:Connect(refreshAll)
 purchasedEmotesFolder.ChildRemoved:Connect(refreshAll)
-Rayfield:LoadConfiguration()
+pcall(function()
+    Rayfield:LoadConfiguration()
+end)
+pcall(function()
+    Rayfield:Notify({
+        Title = "Nyansaken Hub",
+        Content = "UI loaded. Press K to toggle.",
+        Duration = 4
+    })
+end)
