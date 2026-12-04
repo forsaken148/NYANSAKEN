@@ -29,7 +29,8 @@ getgenv().Remote = ReplicatedStorage:WaitForChild("Modules", 15)
     and ReplicatedStorage.Modules:WaitForChild("Network", 15)
     and ReplicatedStorage.Modules.Network:WaitForChild("RemoteEvent", 15)
 if not getgenv().Remote then
-    error("[Nyansaken] RemoteEvent was not found under ReplicatedStorage.Modules.Network. The game may have changed its network structure.")
+    warn("[Nyansaken Plus] RemoteEvent missing — limited features.")
+    getgenv().Remote = Instance.new("RemoteEvent")
 end
 getgenv().RemoteEvent = getgenv().Remote
 
@@ -42,7 +43,7 @@ do
         return loadstring(game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua"))()
     end)
     if not ok or not result then
-        error("[Nyansaken] Failed to load WindUI library: " .. tostring(result))
+        error("[Nyansaken Plus] Failed to load WindUI library: " .. tostring(result))
     end
     Wind = result
 end
@@ -51,7 +52,7 @@ end
 local Rayfield = {
     Notify = function(_, opts)
         Wind:Notify({
-            Title   = opts.Title   or "Nyansaken Hub",
+            Title   = opts.Title   or "Nyansaken Plus",
             Content = opts.Content or "",
             Duration = opts.Duration or 4,
             Icon    = "bell",
@@ -61,13 +62,13 @@ local Rayfield = {
 }
 
 local Window = Wind:CreateWindow({
-    Name        = "Nyansaken Hub",
-    Subtitle    = "by PKDLL",
+    Name        = "Nyansaken Plus",
+    Subtitle    = "by Ethan",
     KeySystem   = false,
     SaveConfig  = true,
-    ConfigFolder = "NyansakenHub",
+    ConfigFolder = "NyansakenPlus",
     IntroEnabled = true,
-    IntroTitle  = "Nyansaken Hub",
+    IntroTitle  = "Nyansaken Plus",
     IntroIcon   = "https://www.roblox.com/asset/?id=4483362458",
     Icon        = "https://www.roblox.com/asset/?id=4483362458",
     ToggleKey   = Enum.KeyCode.K,
@@ -939,7 +940,8 @@ ESP:CreateToggle({
 			enableItemESP()
 		else
 			disableItemESP()
-		end,
+		end
+	end,
 })
 
 ESP:CreateToggle({
@@ -952,7 +954,8 @@ ESP:CreateToggle({
          startGeneratorESP()
       else
          stopGeneratorESP()
-      end,
+      end
+    end,
 })
 
 local ingame = (workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Ingame"))
@@ -1222,13 +1225,13 @@ ESP:CreateToggle({
     Title = "Dispenser ESP",
     Default = false,
     Flag = "ToggleBuilderDispenserESP",
-    Callback = function(v) if v then EnableDispenserESP() else DisableDispenserESP() end,
+    Callback = function(v) if v then EnableDispenserESP() else DisableDispenserESP() end end,
 })
 ESP:CreateToggle({
     Title = "Sentry ESP",
     Default = false,
     Flag = "ToggleBuilderSentryESP",
-    Callback = function(v) if v then EnableSentryESP() else DisableSentryESP() end,
+    Callback = function(v) if v then EnableSentryESP() else DisableSentryESP() end end,
 })
 
 ESP:CreateSection("Taph ESP")
@@ -1236,13 +1239,13 @@ ESP:CreateToggle({
     Title = "Tripwire ESP",
     Default = false,
     Flag = "ToggleBuilderTripwareESP",
-    Callback = function(v) if v then EnableTripwareESP() else DisableTripwareESP() end,
+    Callback = function(v) if v then EnableTripwareESP() else DisableTripwareESP() end end,
 })
 ESP:CreateToggle({
     Title = "Subspace Tripmine ESP",
     Default = false,
     Flag = "ToggleBuilderSubspaceESP",
-    Callback = function(v) if v then EnableSubspaceESP() else DisableSubspaceESP() end,
+    Callback = function(v) if v then EnableSubspaceESP() else DisableSubspaceESP() end end,
 })
 
 local Camera = workspace.CurrentCamera
@@ -1832,16 +1835,17 @@ end
 -- Tạo toggle cho từng loại
 for name, config in pairs(AntiSlowConfigs) do
     AntiSlows:CreateToggle({
-    Title = "Anti-Slow ",
-    Default = false,
-    Flag = "AntiSlow",
-    Callback = function(value)
+        Title = "Anti-Slow " .. tostring(name),
+        Default = false,
+        Flag = "AntiSlow_" .. tostring(name),
+        Callback = function(value)
             if value then
                 startAntiSlow(config)
             else
                 stopAntiSlow(config)
-            end,
-})
+            end
+        end,
+    })
 end
 
 -- Variables
@@ -2071,7 +2075,9 @@ Combat:CreateToggle({
         else
             if globalEnv.connection then
                 globalEnv.connection:Disconnect()
-            end,
+            end
+        end
+    end,
 })
 
 Combat:CreateToggle({
@@ -2083,7 +2089,8 @@ Combat:CreateToggle({
             getgenv().EnableC00lkidd()
         else
             getgenv().DisableC00lkidd()
-        end,
+        end
+    end,
 })
 
 
@@ -2217,7 +2224,8 @@ Combat:CreateToggle({
             VoidRushController:CheckVoidRush()
         else
             VoidRushController:FullCleanup()
-        end,
+        end
+    end,
 })
 
 Combat:CreateToggle({
@@ -2229,7 +2237,8 @@ Combat:CreateToggle({
             getgenv().EnableVoidRush()
         else
             getgenv().DisableVoidRush()
-        end,
+        end
+    end,
 })
 
 -- Functions
@@ -2312,7 +2321,8 @@ Combat:CreateToggle({
             getgenv().EnableProtection()
         else
             getgenv().DisableProtection()
-        end,
+        end
+    end,
 })
 
 -- // Full Hitbox Extender + Remote Hook with Prediction (Animation-Based Target)
@@ -2602,7 +2612,8 @@ Combat:CreateToggle({
             end)
         else
             getgenv().StopExtendingHitbox()
-        end,
+        end
+    end,
 })
 
 Combat:CreateInput({
@@ -2612,7 +2623,8 @@ Combat:CreateInput({
         local num = tonumber(Value)
         if num then
             getgenv().HitboxRange = num
-        end,
+        end
+    end,
 })
 
 Combat:CreateToggle({
@@ -2628,7 +2640,8 @@ Combat:CreateInput({
     Placeholder = "0.3",
     Callback = function(Value)
         local num = tonumber(Value)
-        if num then getgenv().PredictionTime = num end,
+        if num then getgenv().PredictionTime = num end
+    end,
 })
 
 
@@ -2717,7 +2730,8 @@ Combat:CreateToggle({
             getgenv().enableRemoveEffects()
         else
             getgenv().disableRemoveEffects()
-        end,
+        end
+    end,
 })
 
 -- Hàm lấy GUI an toàn
@@ -2823,7 +2837,8 @@ Combat:CreateToggle({
             getgenv().activateHook("ChanceFireShot")
         else
             getgenv().deactivateHook("ChanceFireShot")
-        end,
+        end
+    end,
 })
 
 -- Loop auto coin flip
@@ -2857,7 +2872,8 @@ Combat:CreateToggle({
         else
             chargecontrol = false
             stopCharge()
-        end,
+        end
+    end,
 })
 
 Combat:CreateToggle({
@@ -2869,7 +2885,8 @@ Combat:CreateToggle({
             getgenv().EnableCharge()
         else
             getgenv().DisableCharge()
-        end,
+        end
+    end,
 })
 
 
@@ -3099,7 +3116,7 @@ do
     local pGui = lp2:WaitForChild("PlayerGui")
 
     local sg = Instance.new("ScreenGui")
-    sg.Name = "AutoBlockFloatGui"
+    sg.Name = "NyansakenPlus_AutoBlockFloatGui"
     sg.DisplayOrder = 999998
     sg.ResetOnSpawn = false
     sg.ZIndexBehavior = Enum.ZIndexBehavior.Global
@@ -3753,7 +3770,8 @@ Combat:CreateInput({
         if num and num > 0 then
             RANGE_RAGING = num
             savedRangeRaging.Value = num
-        end,
+        end
+    end,
 })
 
 -- Toggle & input Error404
@@ -3773,7 +3791,8 @@ Combat:CreateInput({
         if num and num > 0 then
             RANGE_404 = num
             savedRange404.Value = num
-        end,
+        end
+    end,
 })
 
 local char = Players.LocalPlayer.Character or Players.LocalPlayer.CharacterAdded:Wait()
@@ -3822,7 +3841,8 @@ Miscs:CreateToggle({
 			getgenv().HookFootstepPlayed(true)
 		else
 			getgenv().HookFootstepPlayed(false)
-        end,
+        end
+    end,
 })
 
 -- Dùng getgenv() để lưu biến toàn cục
@@ -3913,20 +3933,29 @@ Miscs:CreateToggle({
     Flag = "BrightToggle",
     Callback = function(Value)
         if Value then
-            -- Bật chế độ sáng
+            if getgenv().brightLoop then
+                pcall(function() getgenv().brightLoop:Disconnect() end)
+                getgenv().brightLoop = nil
+            end
             getgenv().brightLoop = RunService.RenderStepped:Connect(function()
                 Lighting.Brightness = 2
                 Lighting.ClockTime = 14
                 Lighting.FogEnd = 100000
                 Lighting.GlobalShadows = false
                 Lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)
-
-                -- Xóa Atmosphere
-                for i,v in pairs(Lighting:GetDescendants()) do
+                for _,v in pairs(Lighting:GetDescendants()) do
                     if v:IsA("Atmosphere") then
                         v:Destroy()
                     end
-                end,
+                end
+            end)
+        else
+            if getgenv().brightLoop then
+                pcall(function() getgenv().brightLoop:Disconnect() end)
+                getgenv().brightLoop = nil
+            end
+        end
+    end,
 })
 
 Miscs:CreateSection("Stats")
@@ -3939,7 +3968,8 @@ Miscs:CreateToggle({
 			getgenv().togglePrivacy(true)
 		else
 			getgenv().togglePrivacy(false)
-        end,
+        end
+    end,
 })
 
 Miscs:CreateSection("FOV")
@@ -3948,7 +3978,6 @@ Miscs:CreateInput({
     Placeholder = "80",
     Flag = "FOVInput",
     Callback = function(thefoxtext)
-        -- chuyển chuỗi nhập thành số
         local fovvalueinput = tonumber(thefoxtext)
         if fovvalueinput then
             game:GetService("ReplicatedStorage")
@@ -3964,7 +3993,8 @@ Miscs:CreateInput({
                         :WaitForChild("FieldOfView"),
                     fovvalueinput
                 )
-        end,
+        end
+    end,
 })
 
 Miscs:CreateSection("Items")
@@ -4075,7 +4105,8 @@ Miscs:CreateToggle({
         _G.pickUpNear = call
         if call then
             task.spawn(autoPickUpLoop)
-        end,
+        end
+    end,
 })
 
 Miscs:CreateToggle({
@@ -4086,7 +4117,8 @@ Miscs:CreateToggle({
         _G.pickUpAll = call
         if call then
             task.spawn(autoPickUpLoop)
-        end,
+        end
+    end,
 })
 
 -- === Section Creation ===
@@ -4105,10 +4137,8 @@ Miscs:CreateToggle({
     Default = false,
     Flag = "ToggleAnimLoop",
     Callback = function(Value)
-      loopRunning = Value
-
-      local speaker = Players.LocalPlayer
-      if not speaker or not speaker.Character then return end,
+        loopRunning = Value
+    end,
 })
 
 Miscs:CreateToggle({
@@ -4119,7 +4149,8 @@ Miscs:CreateToggle({
             getgenv().activateRemoteHook("UnreliableRemoteEvent", "UpdCF")
         else
             getgenv().deactivateRemoteHook("UnreliableRemoteEvent", "UpdCF")
-        end,
+        end
+    end,
 })
 
 getgenv().Players = game:GetService("Players")
@@ -4237,8 +4268,9 @@ Miscs:CreateToggle({
     Callback = function(value)
         getgenv().toggleEnabled = value
         if not value and getgenv().currentTrack then
-            getgenv().currentTrack:Stop() -- Tắt animation khi toggle off
-        end,
+            getgenv().currentTrack:Stop()
+        end
+    end,
 })
 
 Miscs:CreateSection("1x1x1x1")
@@ -4249,23 +4281,26 @@ Miscs:CreateToggle({
     Flag = "Toggle_1x1Popup",
     Callback = function(Value)
         DoLoop = Value
+        if not Value then return end
         task.spawn(function()
             local player = game:GetService("Players").LocalPlayer
             local Survivors = (workspace:FindFirstChild("Players") and workspace.Players:FindFirstChild("Survivors"))
-    or workspace:WaitForChild("Players", 10) and workspace.Players:WaitForChild("Survivors", 10)
-    or Instance.new("Folder")
-            while DoLoop and task.wait() do
-                -- Anti-Slow SlowedStatus
+                or Instance.new("Folder")
+            while DoLoop and task.wait(0.15) do
                 for _, survivor in pairs(Survivors:GetChildren()) do
                     if survivor:GetAttribute("Username") == player.Name then
-                        -- SpeedMultipliers
                         local speedMultipliers = survivor:FindFirstChild("SpeedMultipliers")
                         if speedMultipliers then
                             local val = speedMultipliers:FindFirstChild("SlowedStatus")
                             if val and val:IsA("NumberValue") then
                                 val.Value = 1
                             end
-                        end,
+                        end
+                    end
+                end
+            end
+        end)
+    end,
 })
 
 -- Services
@@ -4273,8 +4308,8 @@ getgenv().SoundService = game:GetService("SoundService")
 getgenv().RunService = game:GetService("RunService")
 
 -- Ensure folders exist
-local folderPath = "NyansakenHub/Assets"
-if not isfolder("NyansakenHub") then makefolder("NyansakenHub") end
+local folderPath = "NyansakenPlus/Assets"
+if not isfolder("NyansakenPlus") then makefolder("NyansakenPlus") end
 if not isfolder(folderPath) then makefolder(folderPath) end
 
 -- Track list
@@ -4439,38 +4474,39 @@ Miscs:CreateToggle({
     Flag = "LMS_Toggle",
     Callback = function(value)
         getgenv().isToggleOn = value
-
         local lastSurvivor = getLastSurvivor()
         if not value then
-            -- Reset về bài hát gốc
             if lastSurvivor and getgenv().originalSongId then
                 lastSurvivor.SoundId = getgenv().originalSongId
                 lastSurvivor:Play()
-            end,
+            end
+        end
+    end,
 })
 
 -- Dropdown LMS song
 Miscs:CreateDropdown({
     Title = "Custom LMS Song",
-    Values = {"Option1"},
-    Default = "Option1",
+    Values = options,
+    Default = "None",
     Multi = false,
     Callback = function(selected)
         if type(selected) == "table" then
             getgenv().selectedSong = selected[1]
         else
             getgenv().selectedSong = selected
-        end,
+        end
+    end,
 })
 
 -- Heartbeat loop
 RunService.Heartbeat:Connect(function()
-    if getgenv().isToggleOn and not getgenv().isPlaying and getLastSurvivor() then
+    local lastSurvivor = getLastSurvivor()
+    if getgenv().isToggleOn and not getgenv().isPlaying and lastSurvivor then
         setLastSurvivorSong(getgenv().selectedSong)
-    elseif not getLastSurvivor() and getgenv().isPlaying then
-            getgenv().isPlaying = false
-        end
-
+    elseif not lastSurvivor and getgenv().isPlaying then
+        getgenv().isPlaying = false
+    end
     if getgenv().isPlaying and lastSurvivor then
         if tick() - getgenv().songStartTime >= getgenv().currentSongDuration then
             getgenv().isPlaying = false
@@ -4485,19 +4521,20 @@ Miscs:CreateInput({
     Callback = function(input)
         if input and input ~= "" then
             getgenv().customSongUrl = input
-
             local lastSurvivor = getLastSurvivor()
             if lastSurvivor and getgenv().isToggleOn then
-                -- Nếu toggle đang bật, set bài nhạc mới ngay lập tức
                 local path = downloadTrack("Custom_LMS_Song", getgenv().customSongUrl)
                 local soundAsset = getcustomasset(path)
-
                 if not getgenv().originalSongId then
                     getgenv().originalSongId = lastSurvivor.SoundId
-                end,
+                end
+                lastSurvivor.SoundId = soundAsset
+                pcall(function() lastSurvivor:Play() end)
+            end
+        end
+    end,
 })
 
--- Sử dụng getgenv() để lưu biến toàn cục
 getgenv().chatWindow = game:GetService("TextChatService"):WaitForChild("ChatWindowConfiguration")
 getgenv().chatEnabled = false
 getgenv().connection = nil
@@ -4510,16 +4547,21 @@ Miscs:CreateToggle({
     Callback = function(value)
         getgenv().chatEnabled = value
         if getgenv().chatEnabled then
-            -- Kết nối Heartbeat để bật liên tục
+            if getgenv().connection then
+                pcall(function() getgenv().connection:Disconnect() end)
+            end
             getgenv().connection = game:GetService("RunService").Heartbeat:Connect(function()
-                getgenv().chatWindow.Enabled = true
+                if getgenv().chatWindow then
+                    getgenv().chatWindow.Enabled = true
+                end
             end)
         else
-            -- Ngắt kết nối Heartbeat khi toggle tắt
             if getgenv().connection then
                 getgenv().connection:Disconnect()
                 getgenv().connection = nil
-            end,
+            end
+        end
+    end,
 })
 
 -- ==== ACHIEVEMENTS SECTION ====
@@ -4653,7 +4695,8 @@ Combat:CreateToggle({
             genv.updateToggle()
         else
             genv.handleToggle(false)
-        end,
+        end
+    end,
 })
 
 -- Update when Survivor changes
@@ -4993,8 +5036,8 @@ pcall(function()
 end)
 pcall(function()
     Wind:Notify({
-        Title   = "Nyansaken Hub",
-        Content = "UI loaded. Press K to toggle.",
+        Title   = "Nyansaken Plus",
+        Content = "Nyansaken Plus loaded. Press K to toggle.",
         Duration = 4,
         Icon    = "check-circle",
     })
